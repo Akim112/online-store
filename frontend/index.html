@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gozon — Интернет-магазин</title>
+    <style>
+      :root { 
+        color-scheme: light; 
+        --primary: #111827;
+        --success: #065f46;
+        --error: #991b1b;
+        --warning: #d97706;
+        --bg-card: #ffffff;
+        --border: #e5e7eb;
+        --text-muted: #6b7280;
+        --bg-status-new: #dbeafe;
+        --bg-status-finished: #d1fae5;
+        --bg-status-cancelled: #fee2e2;
+      }
+      * { box-sizing: border-box; }
+      body { 
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; 
+        margin: 0;
+        padding: 24px;
+        background: #f9fafb;
+        min-height: 100vh;
+      }
+      .container { max-width: 1200px; margin: 0 auto; }
+      h1 { margin: 0 0 8px; font-size: 28px; }
+      .subtitle { color: var(--text-muted); font-size: 14px; margin-bottom: 24px; }
+      .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; }
+      .card { 
+        background: var(--bg-card);
+        border: 1px solid var(--border); 
+        border-radius: 12px; 
+        padding: 20px; 
+        margin-bottom: 16px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      }
+      .card h3 { margin: 0 0 16px; font-size: 18px; }
+      label { display: block; font-size: 12px; color: #374151; margin-bottom: 6px; font-weight: 500; }
+      input, textarea { 
+        width: 100%;
+        min-width: 200px;
+        padding: 10px 12px; 
+        border: 1px solid var(--border); 
+        border-radius: 8px; 
+        font-size: 14px;
+        transition: border-color 0.2s;
+      }
+      input:focus, textarea:focus {
+        outline: none;
+        border-color: var(--primary);
+      }
+      textarea { width: 100%; min-width: 300px; height: 80px; resize: vertical; }
+      button { 
+        padding: 10px 16px; 
+        border: 1px solid var(--primary); 
+        background: var(--primary); 
+        color: white; 
+        border-radius: 8px; 
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 500;
+        transition: all 0.2s;
+        white-space: nowrap;
+      }
+      button:hover:not(:disabled) { 
+        background: #1f2937;
+        transform: translateY(-1px);
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      button.secondary { background: white; color: var(--primary); }
+      button.secondary:hover:not(:disabled) { background: #f9fafb; }
+      .muted { color: var(--text-muted); font-size: 12px; margin-top: 8px; }
+      .balance-display {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 16px;
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        border-radius: 8px;
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--success);
+      }
+      .balance-display::before {
+        content: "💰";
+        font-size: 20px;
+      }
+      .status-badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+      }
+      .status-new { background: var(--bg-status-new); color: #1e40af; }
+      .status-finished { background: var(--bg-status-finished); color: var(--success); }
+      .status-cancelled { background: var(--bg-status-cancelled); color: var(--error); }
+      .orders-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 12px;
+      }
+      .orders-table th,
+      .orders-table td {
+        padding: 12px;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+      }
+      .orders-table th {
+        background: #f9fafb;
+        font-weight: 600;
+        font-size: 12px;
+        color: var(--text-muted);
+        text-transform: uppercase;
+      }
+      .orders-table tr:hover {
+        background: #f9fafb;
+      }
+      .order-id {
+        font-family: monospace;
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+      .amount {
+        font-weight: 600;
+        color: var(--primary);
+      }
+      .log-container {
+        max-height: 300px;
+        overflow-y: auto;
+      }
+      pre { 
+        background: #0b1020; 
+        color: #e5e7eb; 
+        padding: 16px; 
+        border-radius: 8px; 
+        overflow: auto;
+        font-size: 12px;
+        line-height: 1.5;
+        margin: 0;
+      }
+      .log-entry {
+        margin-bottom: 4px;
+      }
+      .log-entry.ok { color: #4ade80; }
+      .log-entry.err { color: #f87171; }
+      .loading {
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+        border: 2px solid rgba(255,255,255,0.3);
+        border-top-color: white;
+        border-radius: 50%;
+        animation: spin 0.6s linear infinite;
+        margin-right: 8px;
+        vertical-align: middle;
+      }
+      @keyframes spin {
+        to { transform: rotate(360deg); }
+      }
+      .auto-refresh {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 12px;
+      }
+      .auto-refresh input[type="checkbox"] {
+        width: auto;
+        min-width: auto;
+      }
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      @media (max-width: 768px) {
+        .grid-2 {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>🛒 Gozon — Интернет-магазин</h1>
+      <div class="subtitle">Фронтенд работает через API Gateway. User ID передаётся через заголовок <b>X-User-Id</b>.</div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>⚙️ Настройки</h3>
+          <div class="row">
+            <div style="flex: 1;">
+              <label>API Gateway URL</label>
+              <input id="gatewayUrl" placeholder="http://localhost:8080" />
+            </div>
+            <div style="flex: 1;">
+              <label>User Id</label>
+              <input id="userId" placeholder="user-1" />
+            </div>
+          </div>
+          <button class="secondary" id="saveSettings" style="margin-top: 8px;">Сохранить настройки</button>
+          <div class="muted">Настройки сохраняются автоматически в localStorage</div>
+        </div>
+
+        <div class="card">
+          <h3>💳 Баланс</h3>
+          <div id="balanceDisplay" class="balance-display">Загрузка...</div>
+          <button class="secondary" id="refreshBalance" style="margin-top: 12px;">Обновить баланс</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>💵 Управление счётом</h3>
+        <div class="row">
+          <button id="createAccount">Создать счёт</button>
+          <div style="flex: 1; max-width: 200px;">
+            <label>Сумма пополнения (руб.)</label>
+            <input type="number" id="topupAmount" value="1000" min="0" step="0.01" />
+          </div>
+          <button id="topup">Пополнить счёт</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>📦 Заказы</h3>
+        <div class="row">
+          <div style="flex: 1; max-width: 200px;">
+            <label>Сумма заказа (руб.)</label>
+            <input type="number" id="orderAmount" value="250" min="0" step="0.01" />
+          </div>
+          <div style="flex: 2;">
+            <label>Описание</label>
+            <textarea id="orderDesc" placeholder="Новый год: подарок">Новый год: подарок</textarea>
+          </div>
+          <button id="createOrder">Создать заказ</button>
+        </div>
+        <div class="row" style="margin-top: 12px;">
+          <div style="flex: 1;">
+            <label>Order Id (для проверки статуса)</label>
+            <input id="orderId" placeholder="будет заполнен автоматически" />
+          </div>
+          <button class="secondary" id="getOrder">Проверить статус</button>
+        </div>
+        <div class="auto-refresh">
+          <input type="checkbox" id="autoRefresh" />
+          <label for="autoRefresh" style="display: inline; margin: 0;">Автоматически обновлять список заказов каждые 3 секунды</label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>📋 Список заказов</h3>
+        <div class="row">
+          <button class="secondary" id="listOrders">Обновить список</button>
+        </div>
+        <div id="ordersContainer">
+          <div class="muted" style="padding: 20px; text-align: center;">Нажмите "Обновить список" для загрузки заказов</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>📝 Лог операций</h3>
+        <div class="log-container">
+          <pre id="log"></pre>
+        </div>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
+
+

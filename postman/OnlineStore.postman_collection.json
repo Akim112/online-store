@@ -1,0 +1,85 @@
+{
+  "info": {
+    "_postman_id": "2e2e3c3a-7c1d-4d28-8f02-6d85a6a5a9bf",
+    "name": "OnlineStore HW4",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "gatewayUrl", "value": "http://localhost:8080" },
+    { "key": "userId", "value": "user-1" },
+    { "key": "orderId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Payments - Create account",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "X-User-Id", "value": "{{userId}}" }],
+        "url": { "raw": "{{gatewayUrl}}/api/payments/account", "host": ["{{gatewayUrl}}"], "path": ["api", "payments", "account"] }
+      }
+    },
+    {
+      "name": "Payments - TopUp",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "X-User-Id", "value": "{{userId}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"amountRub\": 1000\n}" },
+        "url": { "raw": "{{gatewayUrl}}/api/payments/account/topup", "host": ["{{gatewayUrl}}"], "path": ["api", "payments", "account", "topup"] }
+      }
+    },
+    {
+      "name": "Payments - Balance",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "X-User-Id", "value": "{{userId}}" }],
+        "url": { "raw": "{{gatewayUrl}}/api/payments/account/balance", "host": ["{{gatewayUrl}}"], "path": ["api", "payments", "account", "balance"] }
+      }
+    },
+    {
+      "name": "Orders - Create order",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "try {",
+              "  const json = pm.response.json();",
+              "  if (json && json.id) pm.collectionVariables.set('orderId', json.id);",
+              "} catch (e) {}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "X-User-Id", "value": "{{userId}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"amountRub\": 250,\n  \"description\": \"Подарок\" \n}" },
+        "url": { "raw": "{{gatewayUrl}}/api/orders", "host": ["{{gatewayUrl}}"], "path": ["api", "orders"] }
+      }
+    },
+    {
+      "name": "Orders - List orders",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "X-User-Id", "value": "{{userId}}" }],
+        "url": { "raw": "{{gatewayUrl}}/api/orders", "host": ["{{gatewayUrl}}"], "path": ["api", "orders"] }
+      }
+    },
+    {
+      "name": "Orders - Get order",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "X-User-Id", "value": "{{userId}}" }],
+        "url": { "raw": "{{gatewayUrl}}/api/orders/{{orderId}}", "host": ["{{gatewayUrl}}"], "path": ["api", "orders", "{{orderId}}"] }
+      }
+    }
+  ]
+}
+
+
